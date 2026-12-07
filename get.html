@@ -22,11 +22,12 @@
     var APP_STORE = 'https://apps.apple.com/app/elemental-wisdom/id6788127537';
     var PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.babouthiam.elementalwisdom';
     // App Store Connect provider ID. Apple only reports a campaign when this is set.
-    var APPLE_PROVIDER = '';
+    var APPLE_PROVIDER = '129125765';
     var m = /[?&]src=([^&#]*)/.exec(location.search);
     var src = m ? decodeURIComponent(m[1]).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) : '';
     if (src) {
-      APP_STORE += '?' + (APPLE_PROVIDER ? 'pt=' + APPLE_PROVIDER + '&' : '') + 'ct=' + src + '&mt=8';
+      // Same shape as the link App Store Connect's campaign generator gives
+      APP_STORE = 'https://apps.apple.com/app/apple-store/id6788127537?pt=' + APPLE_PROVIDER + '&ct=' + src + '&mt=8';
       var utm = 'utm_source=' + src.split('-')[0] + '&utm_medium=social&utm_campaign=' + src;
       PLAY_STORE += '&referrer=' + encodeURIComponent(utm);
     }
