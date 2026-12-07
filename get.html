@@ -15,9 +15,22 @@
 <script>
   // Smart link: send each phone straight to its own store.
   // Add ?stay=1 to the URL to see this page without being redirected.
+  // Add ?src=NAME to say where the visitor came from, e.g. ?src=tiktok or
+  // ?src=ig-neuvillette (platform, then an optional video name after a dash).
+  // The name travels on to each store so installs and sales can be told apart.
   (function () {
     var APP_STORE = 'https://apps.apple.com/app/elemental-wisdom/id6788127537';
     var PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.babouthiam.elementalwisdom';
+    // App Store Connect provider ID. Apple only reports a campaign when this is set.
+    var APPLE_PROVIDER = '';
+    var m = /[?&]src=([^&#]*)/.exec(location.search);
+    var src = m ? decodeURIComponent(m[1]).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) : '';
+    if (src) {
+      APP_STORE += '?' + (APPLE_PROVIDER ? 'pt=' + APPLE_PROVIDER + '&' : '') + 'ct=' + src + '&mt=8';
+      var utm = 'utm_source=' + src.split('-')[0] + '&utm_medium=social&utm_campaign=' + src;
+      PLAY_STORE += '&referrer=' + encodeURIComponent(utm);
+    }
+    window.EW_STORES = { ios: APP_STORE, android: PLAY_STORE };
     if (/[?&]stay=1/.test(location.search)) return;
     var ua = navigator.userAgent || '';
     var isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
@@ -217,11 +230,11 @@
       <div class="divider" aria-hidden="true"><i></i></div>
       <p class="lead">Your favorite characters say good morning, notice when it rains, and wish you good night, right on your lock screen.</p>
       <div class="stores">
-        <a class="store" href="https://apps.apple.com/app/elemental-wisdom/id6788127537">
+        <a class="store" data-store="ios" href="https://apps.apple.com/app/elemental-wisdom/id6788127537">
           <span class="gem" aria-hidden="true"><i></i></span>
           <span><small>Download on the</small><b>App Store</b></span>
         </a>
-        <a class="store" href="https://play.google.com/store/apps/details?id=com.babouthiam.elementalwisdom">
+        <a class="store" data-store="android" href="https://play.google.com/store/apps/details?id=com.babouthiam.elementalwisdom">
           <span class="gem" aria-hidden="true"><i></i></span>
           <span><small>Get it on</small><b>Google Play</b></span>
         </a>
@@ -322,6 +335,10 @@
     function restart() { if (reduce) return; clearInterval(timer); timer = setInterval(function () { show(i + 1); }, 5200); }
     paint(0); restart();
   })();
+  // The buttons carry the same source as the automatic redirect
+  Array.prototype.forEach.call(document.querySelectorAll('a[data-store]'), function (a) {
+    if (window.EW_STORES) a.href = window.EW_STORES[a.getAttribute('data-store')];
+  });
 </script>
 </body>
 </html>
